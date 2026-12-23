@@ -1,64 +1,240 @@
-# QueueLess — Multi-Sector Real-Time Queue & Appointment Platform
+# QueueLess — Multi-Sector Smart Queue Management System
 
-QueueLess is an upgraded MERN-style service platform with sector portals, organization tenancy, configurable service queues, appointments, branch/service setup, JWT authentication, and live Socket.IO queue updates. The existing QueueLess dashboard and CSS styling are retained; the sign-in screen now lets users choose a sector portal and organization slug.
+**A real-time, multi-sector queue management platform built with the MERN stack to simplify service queues, reduce waiting-room congestion, and improve customer service experiences.**
 
-## Sector demo organizations
-The backend automatically creates active local demo organizations and service lists on first successful MongoDB connection:
-- Education: `campus-demo` — Certificate Office, Accounts, Student Support
-- Banking: `bank-demo` — Cash Counter, Account Services, Loan Consultation
-- Healthcare: `hospital-demo` — OPD Registration, Doctor Consultation, Lab Services
-- Government / Passport: `passport-demo` — Document Verification, Application Submission, Biometrics
-- Business: `business-demo` — Customer Support, Billing, Returns & Exchange
-- Salon: `salon-demo` — Haircut, Styling, Beauty Services
-- Other: `other-demo` — General Enquiry, Service Desk
+QueueLess enables organizations across different sectors to manage digital tokens, monitor live queues, and serve customers through a centralized queue management system. Customers can join queues digitally, track their position, and receive in-app notifications when their token is called.
 
-Customers can register under a selected sector and organization. Each user and queue ticket carries an organization ID; staff queue actions and service/branch views are scoped to the signed-in organization.
+## Overview
 
-## Stack
-- React + Vite + Tailwind CSS
-- Node.js + Express
-- MongoDB + Mongoose
-- Socket.IO real-time events
-- JWT + bcrypt password hashing
-- Zod request validation
+Traditional service queues often involve long waiting times, crowded waiting areas, and limited visibility into queue progress.
 
-## Run locally (Windows)
-Requires Node.js 18+ and MongoDB Community Server or MongoDB Atlas.
+QueueLess addresses these challenges by providing a digital queue management platform that connects customers with service organizations through real-time updates and role-based access.
 
-### Backend — first CMD window
-```cmd
+The system supports multiple sectors through a common platform while maintaining independent organizational queues, services, staff access, and sector-specific token prefixes.
+
+## Key Features
+
+### Multi-Sector Queue Management
+- Supports Education, Banking & Finance, Healthcare, Government & Passport Services, Business & Customer Service, Salon & Personal Services, and Other Services.
+- Maintains independent queues for different organizations and service sectors.
+- Provides sector-specific service selection and token generation.
+- Uses separate organizational queue management rather than combining unrelated sectors into one queue.
+
+### Digital Token System
+- Generate digital queue tokens without requiring physical queue tickets.
+- Automatically assign sequential tokens based on the selected service.
+- Use sector-specific token prefixes for easy identification.
+- Reset daily token numbering based on the India Standard Time service day.
+- Prevent customers from holding multiple active tokens simultaneously.
+
+### Real-Time Queue Updates
+- Live queue updates using Socket.IO.
+- Track waiting and currently called tokens.
+- Automatically refresh queue information when staff perform queue actions.
+- Notify customers in-app when their token is called.
+
+### Staff Queue Operations
+- Call the next waiting customer.
+- Complete served tokens.
+- Skip tokens when a customer is unavailable.
+- Recall previously called tokens.
+- Pause or resume organizational queues.
+
+### Organization & Service Management
+- Create and manage service organizations.
+- Configure sector-specific services.
+- Support organization and branch-based queue structures.
+- Enable or disable queue and appointment functionality through service settings.
+
+### Authentication & Role-Based Access
+- Secure registration and login using JWT authentication.
+- Password hashing using bcrypt.
+- Role-based access for customers, patients, students, applicants, staff, organization administrators, branch managers, and other administrative roles.
+- Organization-scoped access for staff queue operations.
+
+### Appointment Support
+- Support appointment booking for enabled services.
+- Validate appointment availability and scheduled times.
+- Maintain appointment records with status tracking.
+
+### Queue History & Monitoring
+- View personal token history.
+- Track waiting, called, completed, skipped, and cancelled tokens.
+- Estimate waiting time using recent completed service durations.
+- Provide administrative queue and service overview information.
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React.js, Vite |
+| Backend | Node.js, Express.js |
+| Database | MongoDB, Mongoose |
+| Real-Time Communication | Socket.IO |
+| Authentication | JWT, bcrypt |
+| Validation | Zod |
+| API Communication | REST APIs, Axios |
+| Development Tools | Git, GitHub, Postman |
+
+## System Architecture
+
+```text
+             Customer / Staff
+                    |
+                    v
+          React + Vite Frontend
+                    |
+          REST API + Socket.IO
+                    |
+                    v
+         Node.js + Express Server
+                    |
+          Authentication & Access
+                    |
+                    v
+             MongoDB Atlas
+                    |
+       Organizations / Services
+         Users / Queue Tickets
+          Appointments / History
+```
+
+## Application Workflow
+
+1. Customers register or sign in to the platform.
+2. Customers access their assigned sector and organization.
+3. Available services are displayed for the organization.
+4. Customers select a service and generate a digital queue token.
+5. The backend manages token allocation and queue status.
+6. Staff monitor the queue and call the next waiting customer.
+7. The customer receives a real-time in-app notification when their token is called.
+8. Staff complete, skip, or recall tokens as required.
+9. Queue updates are reflected across connected clients.
+
+## Project Structure
+
+```text
+QueueLess/
+├── client/
+│   ├── public/
+│   ├── src/
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── ...
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
+│
+├── server/
+│   ├── index.js
+│   ├── package.json
+│   └── ...
+│
+├── .gitignore
+└── README.md
+```
+
+## Getting Started
+
+### Prerequisites
+- Node.js and npm
+- MongoDB Atlas account or a local MongoDB instance
+- Git
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/ShreyaRai2004/QueueLess.git
+cd QueueLess
+```
+
+### Configure the Backend
+
+Navigate to the server directory:
+
+```bash
 cd server
-copy .env.example .env
 npm install
-npm run seed
+```
+
+Create a `.env` file:
+
+```env
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_secure_secret_key
+CLIENT_URL=http://localhost:5173
+```
+
+Start the backend:
+
+```bash
 npm run dev
 ```
-Fill in `MONGO_URI` and a strong `JWT_SECRET` in `server/.env`.
 
-### Frontend — second CMD window
-```cmd
+### Configure the Frontend
+
+Open another terminal:
+
+```bash
 cd client
 npm install
 npm run dev
 ```
-Open the Vite URL, normally `http://localhost:5173`.
 
-## Demo accounts
-The seed script prints local development credentials:
-- Admin: `admin@queueless.local` / `QueueLessAdmin123!`
-- Staff: `staff@queueless.local` / `QueueLessStaff123!`
-- Student: `student@queueless.local` / `QueueLessStudent123!`
+Open the local frontend URL provided by Vite, usually:
 
-These seeded accounts are assigned to the Education demo organization (`campus-demo`). Select Education and `campus-demo` to sign in. For another sector, register a new customer account under its matching demo slug, e.g. `bank-demo` or `hospital-demo`.
+```text
+http://localhost:5173
+```
 
-## API additions
-- `GET /api/sectors` — portal choices
-- `GET /api/organizations?sector=banking` — active organizations
-- `POST /api/organizations` — create an organization (JSON: `name`, `slug`, `sector`; optional description/contact and queue/appointment settings)
-- `GET /api/branches` / `POST /api/branches` — organization branches
-- `GET /api/services` / `POST /api/services` — configurable services
-- `POST /api/appointments` / `GET /api/appointments` — appointment booking and listing
-- Existing auth, queue join/cancel/history, staff next/skip/recall/complete/pause/resume, and admin overview endpoints remain available.
+## API Overview
 
-## Important production notes
-This is an upgraded portfolio/dev foundation, not yet production-hardened SaaS. Organization creation is currently a public onboarding endpoint; it needs email verification, approval, abuse controls, and secure first-admin provisioning before public deployment. Add rate limiting, audit logs, proper branch-level authorization, atomic token allocation/transactions, appointment slot capacity/conflict checks, CSRF/session strategy as applicable, stronger error handling, and automated tests before real customer data. Do not use demo credentials in production.
+| Endpoint | Purpose |
+|---|---|
+| `/api/health` | API health check |
+| `/api/sectors` | Retrieve supported sectors |
+| `/api/organizations` | List active organizations and create organizations |
+| `/api/branches` | Manage organization branches |
+| `/api/services` | Retrieve and create services |
+| `/api/auth/register` | Customer registration |
+| `/api/auth/login` | User authentication |
+| `/api/me` | Retrieve current user |
+| `/api/queue` | Retrieve queue status |
+| `/api/queue/join` | Generate a queue token |
+| `/api/queue/:id/cancel` | Cancel a waiting token |
+| `/api/queue/history` | Retrieve queue history |
+| `/api/appointments` | Manage appointment records |
+| `/api/staff/:action/:id?` | Staff queue operations |
+| `/api/admin/overview` | Administrative queue overview |
+
+## Engineering Highlights
+
+- Designed a reusable multi-sector queue management architecture.
+- Implemented organization-scoped queue handling to isolate service operations.
+- Built real-time event communication using Socket.IO.
+- Integrated JWT-based authentication and role-based authorization.
+- Implemented daily token sequencing using a timezone-aware service-day mechanism.
+- Used MongoDB schemas and indexes to structure queue, organization, service, and user data.
+- Added request validation and server-side queue state checks.
+- Connected customer and staff workflows through REST APIs and real-time updates.
+
+## Future Enhancements
+
+- Push notifications for customers when the application is closed.
+- QR-based token check-in.
+- Advanced analytics for service utilization and waiting-time trends.
+- Production deployment with managed frontend and backend hosting.
+- Automated integration and end-to-end testing.
+
+## Author
+
+**Shreya S Rai**
+
+MCA Student | Software Development | MERN Stack | Python
+
+[GitHub](https://github.com/ShreyaRai2004)
+
+---
+
+*QueueLess is a multi-sector digital queue management project developed to explore full-stack application development, real-time communication, authentication, database design, and practical service automation.*
